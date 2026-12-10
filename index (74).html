@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1a1a1a">
+<title>FORM-17 – Suite à donner en cas d'échec</title>
+<style>
+:root{--bg:#f3f3f3;--card:#fff;--tx:#111;--bd:#999;--ac:#1a1a1a;--ok:#1b6e3a}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1c1c;--card:#2a2a2a;--tx:#eee;--bd:#666;--ac:#eee;--ok:#5fcf8a}}
+*{box-sizing:border-box}body{margin:0;font:18px/1.3 Calibri,Arial,sans-serif;background:var(--bg);color:var(--tx)}
+header{background:#1a1a1a;color:#fff;padding:14px 16px}header b{font-size:20px}header div{font-size:13px;opacity:.8}
+main{max-width:900px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:14px}
+label{display:block;font-weight:700;margin:10px 0 4px}
+input[type=text],input[type=date],input[type=email],textarea{width:100%;padding:12px;font:inherit;color:inherit;background:transparent;border:1px solid var(--bd);border-radius:8px}
+textarea{min-height:110px;resize:vertical}
+select{width:100%;padding:12px;font:inherit;color:inherit;background:transparent;border:1px solid var(--bd);border-radius:8px}
+select option{color:#000}
+.testeur{display:flex;gap:8px;align-items:center}.testeur input{flex:1}
+.fige{flex:1;display:flex;align-items:center;gap:6px;border:1px solid var(--bd);border-radius:8px;padding-left:10px;background:rgba(127,127,127,.15)}
+.fige input{border:0!important;background:transparent!important;pointer-events:none;font-weight:700}
+.voileF{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.voileF.ouverte{display:flex}
+.voileF .boite{background:#fff;color:#000;border-radius:14px;padding:20px;width:100%;max-width:440px}
+.voileF .boite button{color:#000;border-color:#000}
+.stag{display:block;width:100%;text-align:left;margin:6px 0;padding:12px!important;line-height:1.35;font-size:18px!important}
+.stag small{display:block;font-weight:400;color:#444;font-size:15px}
+.jourStag{margin:12px 0 2px;font-weight:700}
+#fenCode{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+#fenCode.ouverte{display:flex}
+#fenCode .boite{background:#fff;color:#000;border-radius:14px;padding:20px;width:100%;max-width:420px}
+#champCode{width:100%;font-size:26px;letter-spacing:.3em;text-align:center;padding:10px;border:2px solid #999;border-radius:10px;color:#000;background:#fff}
+#nomsCode button{display:block;width:100%;margin:6px 0;color:#000;border-color:#000}
+.chk{display:flex;align-items:center;gap:10px;padding:10px 0;font-weight:400}.chk input{width:26px;height:26px}
+.row{border:1px solid var(--bd);border-radius:8px;padding:10px;margin-bottom:12px}
+.row h3{margin:0 0 4px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+button{font:inherit;font-weight:700;padding:14px 18px;border-radius:10px;border:2px solid var(--ac);background:transparent;color:var(--ac);min-height:50px}
+button.main{background:var(--ac);color:var(--bg);width:100%;font-size:20px}
+button.sm{padding:6px 12px;min-height:36px;font-size:15px}
+.hist{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--bd)}
+.hist span{flex:1;min-width:0;overflow-wrap:anywhere}
+#msg{position:sticky;bottom:0;background:var(--ok);color:#fff;padding:12px;text-align:center;display:none;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.two{grid-template-columns:1fr}}
+.duree{display:flex;align-items:center;gap:10px}.duree input{width:110px;text-align:center}
+#sig{width:100%;max-width:520px;aspect-ratio:3/1;background:#fff;border:2px solid var(--bd);border-radius:8px;touch-action:none;display:block;margin-bottom:10px}
+</style></head><body>
+<header><b>SUITE À DONNER EN CAS D'ÉCHEC</b><div>Centre de formation WANTZ SARL · FORM-17 / Version 3 · 21/10/2026</div></header>
+<main>
+<div class="card">
+ <div class="two"><div><label for="stagiaire">Stagiaire :</label><div class="testeur"><input type="text" id="stagiaire" maxlength="40"><button type="button" class="sm" id="btnStag">📋 Mes tests</button></div></div>
+ <div><label for="famille">Famille :</label><select id="famille"></select></div>
+ <div><label for="testeur">Testeur :</label><div class="testeur"><div class="fige" id="zoneTesteur"><span>🔒</span><input type="text" id="testeur" maxlength="40" readonly tabindex="-1" placeholder="Touchez pour vous identifier"></div><button type="button" class="sm" id="chgTesteur">Changer</button></div><small id="infoTesteur"></small></div>
+ <div><label for="categorie">Catégorie :</label><select id="categorie"></select></div>
+ <div><label for="date">Date Test :</label><input type="date" id="date"></div>
+ <div><label>Type de test :</label>
+  <label class="chk"><input type="checkbox" id="pratique">Pratique</label>
+  <label class="chk"><input type="checkbox" id="theorique">Théorique</label></div></div>
+ <label>Options :</label>
+ <label class="chk"><input type="checkbox" id="telecommande">Option Télécommande</label>
+ <label class="chk"><input type="checkbox" id="porteengin">Option Porte Engin</label>
+ <label class="chk"><input type="checkbox" id="postefixe">Option Poste Fixe</label>
+</div>
+<div class="card"><b>Évaluation</b><div id="rows"></div>
+ <button id="add" type="button">+ Ajouter une ligne</button></div>
+<div class="card">
+ <label for="duree">Durée de la formation proposée :</label>
+ <div class="duree"><input type="text" id="duree" inputmode="decimal" maxlength="6"><span>heures</span></div>
+ <label>Signature du testeur :</label>
+ <canvas id="sig"></canvas>
+ <button class="sm" id="clr" type="button">Effacer la signature</button>
+</div>
+<div class="card"><button class="main" id="send" type="button">Envoyer la fiche (PDF)</button>
+
+ <p style="margin:12px 0 0"><button class="sm" id="new" type="button">Nouvelle fiche</button></p></div>
+<div class="card"><b>Adresse e-mail de destination</b>
+ <input type="email" id="mail" placeholder="formation@votre-entreprise.fr">
+ <small>Elle est mémorisée et copiée automatiquement avant l'envoi : collez-la dans « À » si besoin.</small></div>
+<div class="card"><b>Dernières fiches envoyées (5 maximum)</b><div id="hist"></div>
+ <p style="margin:12px 0 0"><button class="sm" id="clearh" type="button">Vider l'historique</button></p></div>
+<p style="text-align:center;color:#666;font-size:12px;margin:14px 0 4px">v1.04</p></main><div id="msg"></div>
+<div id="fenQ" class="voileF"><div class="boite">
+ <b id="titreQ"></b><p id="texteQ" style="margin:8px 0 16px"></p>
+ <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="sm" id="nonQ"></button><button type="button" class="sm" id="ouiQ" style="background:var(--ac);color:var(--bg)"></button></div>
+</div></div>
+<div id="fenStag" class="voileF"><div class="boite" style="max-width:560px;max-height:85vh;overflow:auto">
+ <b>Mes stagiaires en test</b><p style="margin:6px 0 10px">Touchez le stagiaire concerné : son nom, sa famille, sa catégorie et la date se remplissent.</p>
+ <input type="search" id="chStag" placeholder="🔍 Rechercher : nom, prénom ou entreprise" autocomplete="off" style="width:100%;font-size:18px;padding:10px;margin-bottom:4px">
+ <div id="listeStag"></div>
+ <div style="display:flex;justify-content:space-between;gap:8px;margin-top:10px"><button type="button" class="sm" id="plusStag">Voir les 7 derniers jours</button><button type="button" class="sm" id="fermerStag">Fermer</button></div>
+</div></div>
+<div id="fenCode"><div class="boite">
+ <b id="titreCode">Qui êtes-vous ?</b>
+ <p style="margin:6px 0 12px">Tapez votre <b>code personnel du Planning</b> (une seule fois sur cette tablette).</p>
+ <input type="password" id="champCode" inputmode="numeric" maxlength="8" autocomplete="off">
+ <div id="nomsCode"></div>
+ <p id="errCode" style="color:#b00010;font-weight:700;min-height:1.3em;margin:8px 0"></p>
+ <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="sm" id="annCode">Annuler</button><button type="button" class="sm" id="okCode" style="background:var(--ac);color:var(--bg)">Valider</button></div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id),LS=localStorage;
+/* Base de données (même projet Supabase que le Planning) : clés PUBLIQUES */
+const SB_URL="https://utgtxvyzyabjnjzpcvef.supabase.co",SB_KEY="sb_publishable_ZBLtKsedKuB1MX3b6VusnQ_cXUfxJBx";
+const TXT=['stagiaire','famille','testeur','categorie','date','duree'],CHK=['pratique','theorique','telecommande','porteengin','postefixe'];
+const load=(k,d)=>{try{return JSON.parse(LS.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>{try{LS.setItem(k,JSON.stringify(v))}catch(e){}};
+const today=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')};
+function msg(t){const m=$('msg');m.textContent=t;m.style.display='block';setTimeout(()=>m.style.display='none',6000)}
+/* ---------- Signature ---------- */
+const sc=$('sig'),sx=sc.getContext('2d');sc.width=900;sc.height=300;let hasSig=false,drawing=false,last=null;
+const pos=e=>{const r=sc.getBoundingClientRect();return{x:(e.clientX-r.left)*900/r.width,y:(e.clientY-r.top)*300/r.height}};
+sc.addEventListener('pointerdown',e=>{e.preventDefault();try{sc.setPointerCapture(e.pointerId)}catch(_){}drawing=true;last=pos(e);sx.fillStyle='#000';sx.beginPath();sx.arc(last.x,last.y,3.5,0,7);sx.fill();hasSig=true});
+sc.addEventListener('pointermove',e=>{if(!drawing)return;e.preventDefault();const p=pos(e);sx.lineWidth=7;sx.lineCap='round';sx.lineJoin='round';sx.strokeStyle='#000';sx.beginPath();sx.moveTo(last.x,last.y);sx.lineTo(p.x,p.y);sx.stroke();last=p});
+['pointerup','pointercancel'].forEach(n=>sc.addEventListener(n,()=>{if(drawing){drawing=false;draft()}}));
+function clearSig(){sx.clearRect(0,0,900,300);hasSig=false}
+$('clr').onclick=()=>{clearSig();draft()};
+function fillSig(u){clearSig();if(u){const i=new Image();i.onload=()=>{sx.drawImage(i,0,0,900,300);hasSig=true};i.src=u}}
+const getSig=()=>hasSig?sc.toDataURL('image/png'):'';
+/* ---------- Statistiques des échecs ---------- */
+/* Appel d'une fonction de la base. Réponse non JSON (pas d'internet) = échec. */
+async function rpc(nom,p){const r=await fetch(SB_URL+'/rest/v1/rpc/'+nom,{method:'POST',cache:'no-store',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(p||{})});
+ const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){throw new Error('Pas de connexion internet')}if(!r.ok)throw new Error(j&&j.message||('Erreur '+r.status));return j}
+/* Familles et catégories : celles du Planning (gardées sur la tablette pour travailler sans internet) */
+const REF_DEFAUT={familles:['R482','R484','R485','R486','R489','R490'],categories:[['R482',['A','B1','C1','D','E','F','G']],['R484',['1','2']],['R485',['1','2']],['R486',['A','B']],['R489',['1A','1B','2A','2B','3','4','5','6']]].flatMap(([f,l])=>l.map(n=>({famille:f,nom:n})))};
+let REF=load('f17ref',null)||REF_DEFAUT;
+const catsDe=f=>REF.categories.filter(c=>c.famille===f).map(c=>c.nom);
+function options(sel,liste,val,vide){sel.innerHTML='<option value="">'+vide+'</option>'+liste.map(v=>'<option>'+v.replace(/</g,'&lt;')+'</option>').join('');
+ if(val&&liste.indexOf(val)<0){const o=document.createElement('option');o.textContent=val;sel.appendChild(o)}sel.value=val||''}
+function remplirFamilles(val){options($('famille'),REF.familles,val,'— Choisir —')}
+function remplirCategories(val){const l=catsDe($('famille').value);options($('categorie'),l,val,l.length?'— Choisir —':'(aucune)');$('categorie').disabled=!l.length&&!val}
+async function chargerRef(){try{const r=await rpc('form17_referentiel');if(r&&r.familles&&r.familles.length){REF=r;save('f17ref',r);remplirFamilles($('famille').value);remplirCategories($('categorie').value)}}catch(e){}}
+/* Le testeur : la personne connectée au portail (si c'est un formateur), sinon celle identifiée ici */
+function moiPortail(){const m=load('portail_wantz_moi',null);return m&&String(m.cle||'').startsWith('f:')&&m.code?m:null}
+function moi(){return moiPortail()||load('f17_moi',null)}
+function majTesteur(){const p=moiPortail(),m=moi();$('testeur').value=m?m.nom:'';$('btnStag').style.display=m?'':'none';
+ $('infoTesteur').textContent=p?'Reconnu grâce au portail.':(m?'':'Touchez « Changer » ou le champ pour vous identifier.');
+ $('chgTesteur').style.display=p?'none':'';}
+function ouvrirCode(){$('champCode').value='';$('errCode').textContent='';$('nomsCode').innerHTML='';$('champCode').style.display='';$('okCode').style.display='';$('titreCode').textContent='Qui êtes-vous ?';$('fenCode').classList.add('ouverte');setTimeout(()=>$('champCode').focus(),50)}
+let codeTape='';
+async function validerCode(cle){const c=cle?codeTape:$('champCode').value.trim();if(!/^\d{4,8}$/.test(c)){$('errCode').textContent='Tapez votre code (4 chiffres).';return}
+ codeTape=c;$('errCode').textContent='Vérification…';
+ try{const r=await rpc('portail_connexion',{p_code:c,p_cle:cle||null,p_appareil:'FORM-17'});
+  if(!r||r.statut==='refuse'){$('errCode').textContent='Code inconnu.';return}
+  if(r.statut==='choisir'){const l=(r.personnes||[]).filter(p=>String(p.cle).startsWith('f:'));$('titreCode').textContent='Choisissez votre nom';$('champCode').style.display='none';$('okCode').style.display='none';$('errCode').textContent='';
+   $('nomsCode').innerHTML='';l.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='sm';b.textContent=p.nom;b.onclick=()=>validerCode(p.cle);$('nomsCode').appendChild(b)});return}
+  if(!String(r.cle).startsWith('f:')){$('errCode').textContent='Ce code n\'est pas celui d\'un formateur du Planning.';return}
+  save('f17_moi',{cle:r.cle,code:c,nom:r.nom});$('fenCode').classList.remove('ouverte');majTesteur();draft();msg('Bonjour '+r.nom+' : vous êtes reconnu sur cette tablette.')}
+ catch(e){$('errCode').textContent=e.message}}
+$('okCode').onclick=()=>validerCode(null);$('champCode').addEventListener('keydown',e=>{if(e.key==='Enter')validerCode(null)});
+$('annCode').onclick=()=>$('fenCode').classList.remove('ouverte');
+$('chgTesteur').onclick=ouvrirCode;$('zoneTesteur').addEventListener('click',()=>{if(!moiPortail())ouvrirCode()});
+/* À chaque fiche envoyée : une ligne de chiffres (sans nom de stagiaire), mise en file d'attente puis envoyée */
+/* Fiches déjà envoyées depuis cette tablette (le nom du stagiaire reste ICI, il ne part pas dans la base) */
+const cleFiche=d=>[(d.stagiaire||'').trim().toLowerCase().replace(/\s+/g,' '),d.famille||'',d.categorie||'',d.date||''].join('|');
+function dejaEnvoyee(d){const r=load('f17_envois',[]).find(e=>e.k===cleFiche(d));return r?r.id:null}
+function noterEnvoi(d){let r=load('f17_envois',[]).filter(e=>e.id!==d.envoi_id&&e.k!==cleFiche(d));r.unshift({k:cleFiche(d),id:d.envoi_id,t:Date.now()});
+ const lim=Date.now()-90*864e5;save('f17_envois',r.filter(e=>e.t>lim).slice(0,300))}
+function question(titre,texte,oui,non){return new Promise(res=>{$('titreQ').textContent=titre;$('texteQ').textContent=texte;$('ouiQ').textContent=oui;$('nonQ').textContent=non;
+ $('fenQ').classList.add('ouverte');const fin=v=>{$('fenQ').classList.remove('ouverte');res(v)};$('ouiQ').onclick=()=>fin(true);$('nonQ').onclick=()=>fin(false);
+ $('fenQ').onclick=e=>{if(e.target===$('fenQ'))fin(null)}})}
+function compter(d){const m=moi();if(!m)return;noterEnvoi(d);const f=load('f17_file',[]).filter(x=>x.p.envoi_id!==d.envoi_id);
+ f.push({cle:m.cle,code:m.code,p:{envoi_id:d.envoi_id,date_test:d.date,famille:d.famille,categorie:d.categorie,
+  pratique:d.pratique,theorique:d.theorique,telecommande:d.telecommande,porteengin:d.porteengin,postefixe:d.postefixe,duree:d.duree}});
+ save('f17_file',f);envoyerFile()}
+let enCours=false;
+async function envoyerFile(){if(enCours)return;enCours=true;let f=load('f17_file',[]),err='';
+ while(f.length){const x=f[0];try{await rpc('form17_enregistrer',{p_cle:x.cle,p_code:x.code,p:x.p});f.shift();save('f17_file',f)}catch(e){err=e.message;break}}
+ enCours=false}
+/* Mes stagiaires en test : lus dans le Planning (réservé au testeur reconnu) */
+const JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const jourFr=j=>{const d=new Date(j+'T12:00:00');return JOURS[d.getDay()]+' '+j.split('-').reverse().slice(0,2).join('/')};
+/* Aujourd'hui d'abord ; « Voir les 7 derniers jours » ou une recherche montrent le reste. Tri par nom dans chaque journée. */
+let STAG=[],tousJours=false;
+const sansAcc=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+async function ouvrirStag(){const m=moi();if(!m){ouvrirCode();return}
+ STAG=[];tousJours=false;$('chStag').value='';$('plusStag').style.display='none';
+ $('listeStag').innerHTML='<p>Chargement…</p>';$('fenStag').classList.add('ouverte');
+ try{STAG=await rpc('form17_stagiaires',{p_cle:m.cle,p_code:m.code});afficherStag()}
+ catch(e){$('listeStag').innerHTML='<p>'+(/non reconnu/.test(e.message)?'Votre code a changé : touchez « Changer » pour vous identifier de nouveau.':'Pas de connexion internet : tapez le nom à la main.')+'</p>'}}
+function afficherStag(){const z=$('listeStag'),q=sansAcc($('chStag').value.trim()),auj=today();z.innerHTML='';
+  if(!STAG.length){$('plusStag').style.display='none';z.innerHTML='<p>Aucun stagiaire en test à votre nom ces 7 derniers jours dans le Planning.</p>';return}
+  let l=STAG.slice();
+  if(q)l=l.filter(x=>sansAcc(x.nom+' '+x.prenom+' '+x.prenom+' '+x.nom+' '+x.entreprise).includes(q));   // la recherche couvre les 7 jours
+  else if(!tousJours)l=l.filter(x=>x.jour===auj);
+  l.sort((a,b)=>a.jour<b.jour?1:a.jour>b.jour?-1:sansAcc(a.nom).localeCompare(sansAcc(b.nom))||sansAcc(a.prenom).localeCompare(sansAcc(b.prenom)));
+  $('plusStag').style.display=(!q&&!tousJours&&STAG.some(x=>x.jour!==auj))?'':'none';
+  if(!l.length){z.innerHTML='<p>'+(q?'Aucun stagiaire trouvé.':'Aucun test aujourd\'hui. Touchez « Voir les 7 derniers jours ».')+'</p>';return}
+  let jour='';l.forEach(x=>{if(x.jour!==jour){jour=x.jour;const h=document.createElement('div');h.className='jourStag';h.textContent=jourFr(jour).replace(/^./,c=>c.toUpperCase());z.appendChild(h)}
+   const b=document.createElement('button');b.type='button';b.className='sm stag';const nom=((x.prenom||'')+' '+(x.nom||'')).trim();
+   b.innerHTML='';const t=document.createElement('b');t.textContent=nom;const sm=document.createElement('small');
+   sm.textContent=x.famille+(x.categorie?' cat. '+x.categorie:'')+' · '+(x.nature==='Théorie'?'Théorique':(x.nature||'Test'))+(x.entreprise?' · '+x.entreprise:'');b.append(t,sm);
+   b.onclick=()=>{$('stagiaire').value=nom;remplirFamilles(x.famille);remplirCategories(x.categorie);$('date').value=x.jour;
+    if(x.nature==='Pratique')$('pratique').checked=true;if(x.nature==='Théorie')$('theorique').checked=true;
+    $('fenStag').classList.remove('ouverte');draft();msg('Stagiaire repris du Planning : vérifiez la catégorie et le type de test.')};
+   z.appendChild(b)})}
+$('chStag').oninput=afficherStag;$('plusStag').onclick=()=>{tousJours=true;afficherStag()};
+$('btnStag').onclick=ouvrirStag;$('fermerStag').onclick=()=>$('fenStag').classList.remove('ouverte');
+$('fenStag').addEventListener('click',e=>{if(e.target===$('fenStag'))$('fenStag').classList.remove('ouverte')});
+/* Nom affiché tenu à jour (ex. nom de famille ajouté au Planning) */
+async function majNom(){const m=load('f17_moi',null);if(moiPortail()||!m)return;try{const r=await rpc('portail_mes_tuiles',{p_cle:m.cle,p_code:m.code});if(r&&r.valide&&r.nom&&r.nom!==m.nom){m.nom=r.nom;save('f17_moi',m);majTesteur()}}catch(e){}}
+function demarrerStats(){majTesteur();majNom();chargerRef();envoyerFile();window.addEventListener('online',envoyerFile);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){majTesteur();envoyerFile()}})}
+/* ---------- Formulaire ---------- */
+function addRow(v){v=v||{};const r=document.createElement('div');r.className='row';
+ r.innerHTML='<h3><span>Ligne <i class="n"></i></span><button type="button" class="sm del">Supprimer</button></h3>'+
+ ['Thèmes évalués','Points d\'évaluation','Critères'].map((l,i)=>'<label>'+l+'</label><textarea maxlength="400" data-k="'+i+'"></textarea>').join('');
+ r.querySelectorAll('textarea').forEach((t,i)=>{t.value=(v.c||[])[i]||'';t.oninput=draft});
+ r.querySelector('.del').onclick=()=>{r.remove();num();draft()};$('rows').appendChild(r);num()}
+function num(){[...$('rows').children].forEach((r,i)=>r.querySelector('.n').textContent=i+1)}
+function get(){const d={rows:[]};TXT.forEach(k=>d[k]=$(k).value.trim());CHK.forEach(k=>d[k]=$(k).checked);
+ document.querySelectorAll('.row').forEach(r=>{const c=[...r.querySelectorAll('textarea')].map(t=>t.value.trim());if(c.some(Boolean))d.rows.push(c)});d.sig=getSig();
+ const m=moi();if(m)d.testeur=m.nom;d.envoi_id=ficheId;return d}
+let ficheId=null;   /* identifiant de la fiche en cours (le même si on la corrige et la renvoie) */
+function draft(){const d=get();d.rawRows=[...document.querySelectorAll('.row')].map(r=>[...r.querySelectorAll('textarea')].map(t=>t.value));save('f17draft',d)}
+function fill(d){ficheId=d.envoi_id||null;remplirFamilles(d.famille||'');remplirCategories(d.categorie||'');TXT.forEach(k=>{if(k!=='famille'&&k!=='categorie'&&k!=='testeur')$(k).value=d[k]||''});majTesteur();CHK.forEach(k=>$(k).checked=!!d[k]);$('rows').innerHTML='';
+ const rr=d.rawRows||d.rows||[];(rr.length?rr:[[],[],[]]).forEach(c=>addRow({c}));fillSig(d.sig)}
+function reset(){fill({date:today()});ficheId=null;LS.removeItem('f17draft')}
+/* ---------- Dessin de la fiche ---------- */
+const W=1240,H=1754,M=60,CW=W-2*M,F='Helvetica,Arial,sans-serif',LH=28,PAD=12;
+const FY=H-M-70,AVAIL=FY-30,BB=316,LIMIT=FY-30-BB,H1=120,H2=82,HEADB=M+H1+H2,TH=72,MAXL=Math.floor((AVAIL-(HEADB+40+TH)-2*PAD)/LH);
+const COLS=[.326,.131,.543].map(k=>k*CW);
+function wrap(x,t,w){const out=[];(t||'').split('\n').forEach(par=>{let line='';par.split(' ').forEach(word=>{
+ while(x.measureText(word).width>w){let k=word.length-1;while(k>1&&x.measureText(word.slice(0,k)).width>w)k--;if(line){out.push(line);line=''}out.push(word.slice(0,k));word=word.slice(k)}
+ const s=line?line+' '+word:word;if(x.measureText(s).width>w&&line){out.push(line);line=word}else line=s});out.push(line)});return out}
+function fit(x,t,w,size,wt,min){let s=size;while(s>=min){x.font=wt+' '+s+'px '+F;if(x.measureText(t).width<=w)return t;s--}
+ let r=t;while(r.length>1&&x.measureText(r+'…').width>w)r=r.slice(0,-1);return r+'…'}
+function box(x,a,b,w,h){x.strokeStyle='#000';x.lineWidth=3;x.strokeRect(a,b,w,h)}
+function ctr(x,t,a,b,w,h,size,wt,col,min){x.fillStyle=col||'#000';x.textAlign='center';x.textBaseline='middle';const s=fit(x,t,w-16,size,wt||'normal',min||12);x.fillText(s,a+w/2,b+h/2);x.textAlign='left'}
+function cb(x,a,b,s,on){x.strokeStyle='#000';x.lineWidth=3;x.strokeRect(a,b-s/2,s,s);if(on){x.beginPath();x.moveTo(a+s*.2,b);x.lineTo(a+s*.45,b+s*.3);x.lineTo(a+s*.82,b-s*.3);x.stroke()}}
+function lv(x,l,v,a,b,w){x.textBaseline='middle';x.fillStyle='#000';x.font='22px '+F;x.fillText(l,a+14,b);const o=x.measureText(l+' ').width,av=w-o-28;v=v||'';
+ x.font='bold 17px '+F;if(x.measureText(v).width<=av){const s=fit(x,v,av,22,'bold',17);x.fillText(s,a+14+o,b);return}
+ let L=wrap(x,v,av);if(L.length>2){L=L.slice(0,2);let e=L[1];while(e.length>1&&x.measureText(e+'…').width>av)e=e.slice(0,-1);L[1]=e+'…'}
+ L.forEach((t,i)=>x.fillText(t,a+14+o,b-10+i*22))}
+function logo(x){const a=.19*CW,b=.565*CW,rx=M+52,ry=M+10,rw=a+b-104,rh=H1-20;
+ x.fillStyle='#1e1e1e';x.fillRect(rx,ry,rw,rh);
+ x.fillStyle='#d9d9d9';x.beginPath();x.moveTo(rx+22,ry+30);x.lineTo(rx+250,ry+30);x.lineTo(rx+236,ry+62);x.lineTo(rx+8,ry+62);x.closePath();x.fill();
+ x.fillStyle='#1e1e1e';x.font='italic bold 15px '+F;x.textBaseline='middle';x.textAlign='center';x.fillText('CENTRE DE FORMATION',rx+129,ry+46);x.textAlign='left';
+ x.fillStyle='#d71920';x.font='italic bold 74px '+F;x.textBaseline='alphabetic';x.fillText('WANTZ',rx+250,ry+68);
+ x.fillStyle='#fff';x.font='italic bold 18px '+F;try{x.letterSpacing='4px'}catch(e){}x.fillText('MANUTENTION',rx+300,ry+rh-8);try{x.letterSpacing='0px'}catch(e){}}
+function head(x,pg,N){x.fillStyle='#fff';x.fillRect(0,0,W,H);
+ const a=.19*CW,b=.565*CW,c=CW-a-b;
+ box(x,M,M,a+b,H1);logo(x);box(x,M+a+b,M,c,H1);
+ ['CENTRE DE','FORMATION WANTZ','SARL'].forEach((t,i)=>ctr(x,t,M+a+b,M+16+i*30,c,30,24,'normal'));
+ const y=M+H1;box(x,M,y,a,H2);box(x,M+a,y,b,H2);box(x,M+a+b,y,c,H2);
+ ctr(x,'FORM-17 / Version 3',M,y+8,a,32,19,'normal','#000',12);ctr(x,'21/10/2026',M,y+42,a,32,19,'normal','#000',12);
+ ctr(x,"SUITE À DONNER EN CAS D'ÉCHEC",M+a,y,b,H2,34,'bold','#000',18);
+ ctr(x,'Page '+pg+' sur '+N,M+a+b,y+8,c,32,20,'normal');ctr(x,'OJ',M+a+b,y+42,c,32,20,'normal');
+ const f=CW/3;[0,1,2].forEach(i=>box(x,M+i*f,FY,f,70));
+ [['Centre de formation WANTZ',"Route d'Aspach - 68700 CERNAY"],['http://www.groupewantz.com','manutention@groupewantz.com'],['Tél : 03.89.75.88.07','Fax : 03.89.39.89.25']].forEach((t,i)=>{ctr(x,t[0],M+i*f,FY+6,f,30,19,'normal');ctr(x,t[1],M+i*f,FY+34,f,30,19,'normal')});
+ return HEADB+40}
+function info(x,d,y){const w=[.306,.388,.306].map(k=>k*CW),rh=89;const dt=d.date?d.date.split('-').reverse().join('/'):'';
+ const L=[['Stagiaire :',d.stagiaire],['Testeur :',d.testeur],['Date Test :',dt],['Famille :',d.famille],['Catégorie :',d.categorie]];
+ const O=[['Option Télécommande',d.telecommande],['Option Porte Engin',d.porteengin],['Option Poste Fixe',d.postefixe]];
+ for(let r=0;r<3;r++){let X=M;const cy=y+r*rh+rh/2;for(let c=0;c<3;c++){box(x,X,y+r*rh,w[c],rh);
+  if(c==0)lv(x,L[r][0],L[r][1],X,cy,w[c]);
+  if(c==1){if(r<2)lv(x,L[3+r][0],L[3+r][1],X,cy,w[c]);else typeTest(x,d,X,cy,w[c])}
+  if(c==2){const o=O[r];x.textBaseline='middle';x.fillStyle='#000';x.font='22px '+F;let s=22;const mw=w[c]-28-30;while(s>12&&x.measureText(o[0]).width>mw){s--;x.font=s+'px '+F}cb(x,X+14,cy,24,o[1]);x.fillText(o[0],X+14+34,cy)}
+  X+=w[c]}}return y+3*rh+40}
+function typeTest(x,d,X,cy,w){let s=22,t1='Type de test :',t2='Pratique',t3='Théorique',tot;
+ const m=()=>{x.font=s+'px '+F;const cs=s+2;tot=x.measureText(t1).width+10+cs+6+x.measureText(t2).width+18+cs+6+x.measureText(t3).width};
+ m();while(s>12&&tot>w-24){s--;m()}const cs=s+2;let p=X+12;x.textBaseline='middle';x.fillStyle='#000';x.font=s+'px '+F;
+ x.fillText(t1,p,cy);p+=x.measureText(t1).width+10;cb(x,p,cy,cs,d.pratique);p+=cs+6;x.fillText(t2,p,cy);p+=x.measureText(t2).width+18;cb(x,p,cy,cs,d.theorique);p+=cs+6;x.fillText(t3,p,cy)}
+const loadImg=u=>new Promise(r=>{if(!u)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
+function layout(d){const m=document.createElement('canvas').getContext('2d');m.font='22px '+F;
+ const rows=(d.rows.length?d.rows:[['','','']]).map(c=>{const L=c.map((t,i)=>{let l=wrap(m,t,COLS[i]-2*PAD);if(l.length>MAXL){l=l.slice(0,MAXL);let e=l[MAXL-1];while(e.length>1&&m.measureText(e+'…').width>COLS[i]-2*PAD)e=e.slice(0,-1);l[MAXL-1]=e+'…'}return l});
+  return{L,h:Math.max(80,Math.max(...L.map(l=>l.length))*LH+2*PAD)}});
+ const st=i=>i==0?HEADB+40+3*89+40+TH:HEADB+40+TH,P=[[]];let y=st(0);
+ rows.forEach(r=>{if(y+r.h>AVAIL&&P[P.length-1].length){P.push([]);y=st(P.length-1)}P[P.length-1].push(r);y+=r.h});
+ const end=i=>P[i].reduce((s,r)=>s+r.h,st(i));
+ while(end(P.length-1)>LIMIT){const l=P[P.length-1];if(l.length>1)P.push([l.pop()]);else{P.push([]);break}}
+ return{P,st,end}}
+async function pages(d){const{P,st,end}=layout(d),sig=await loadImg(d.sig);
+ return P.map((rs,i)=>{const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  let y=head(x,i+1,P.length);if(i==0)y=info(x,d,y);
+  let X=M;['Thèmes évalués',"Points d'évaluation",'Critères'].forEach((t,c)=>{x.fillStyle='#cfcfcf';x.fillRect(X,y,COLS[c],TH);box(x,X,y,COLS[c],TH);
+   if(c==1){ctr(x,'Points',X,y+6,COLS[c],30,22,'bold');ctr(x,"d'évaluation",X,y+36,COLS[c],30,22,'bold','#000',13)}else ctr(x,t,X,y,COLS[c],TH,26,'bold');X+=COLS[c]});y+=TH;
+  rs.forEach(r=>{X=M;r.L.forEach((l,c)=>{box(x,X,y,COLS[c],r.h);x.font='22px '+F;x.fillStyle='#000';x.textBaseline='top';l.forEach((s,k)=>x.fillText(s,X+PAD,y+PAD+k*LH));X+=COLS[c]});y+=r.h});
+  if(i==P.length-1){if(rs.length&&LIMIT>y){X=M;COLS.forEach(w=>{box(x,X,y,w,LIMIT-y);X+=w});y=LIMIT}
+   let by=y+30;x.textBaseline='middle';x.fillStyle='#000';x.font='bold 28px Times New Roman,serif';x.fillText('Durée de la formation proposée :',M,by+25);
+   const lw=x.measureText('Durée de la formation proposée :').width;x.font='bold 28px '+F;const v=d.duree||'';x.fillText(v,M+lw+30,by+25);
+   x.font='bold 28px Times New Roman,serif';x.fillText('heures',M+lw+30+Math.max(x.measureText(v).width,60)+40,by+25);
+   by+=70;x.font='bold 24px Times New Roman,serif';x.fillText('Signature du testeur :',M,by+14);by+=36;
+   box(x,M,by,480,160);if(sig)x.drawImage(sig,M,by,480,160)}
+  return cv})}
+/* ---------- PDF ---------- */
+function pdf(cvs){const E=new TextEncoder(),ch=[],off=[];let len=0;const put=b=>{if(typeof b=='string')b=E.encode(b);ch.push(b);len+=b.length};
+ const n=cvs.length,tot=2+3*n;put('%PDF-1.4\n');const ob=(i,f)=>{off[i]=len;put(i+' 0 obj\n');f();put('\nendobj\n')};
+ ob(1,()=>put('<</Type/Catalog/Pages 2 0 R>>'));
+ ob(2,()=>put('<</Type/Pages/Count '+n+'/Kids['+cvs.map((_,i)=>(3+3*i)+' 0 R').join(' ')+']>>'));
+ cvs.forEach((cv,i)=>{const p=3+3*i,b=atob(cv.toDataURL('image/jpeg',.9).split(',')[1]),u=new Uint8Array(b.length);for(let k=0;k<b.length;k++)u[k]=b.charCodeAt(k);
+  ob(p,()=>put('<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</Im0 '+(p+2)+' 0 R>>>>/Contents '+(p+1)+' 0 R>>'));
+  const s='q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';ob(p+1,()=>put('<</Length '+s.length+'>>\nstream\n'+s+'\nendstream'));
+  ob(p+2,()=>{put('<</Type/XObject/Subtype/Image/Width '+W+'/Height '+H+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+u.length+'>>\nstream\n');put(u);put('\nendstream')})});
+ const xr=len;put('xref\n0 '+(tot+1)+'\n0000000000 65535 f \n');for(let i=1;i<=tot;i++)put(String(off[i]).padStart(10,'0')+' 00000 n \n');
+ put('trailer\n<</Size '+(tot+1)+'/Root 1 0 R>>\nstartxref\n'+xr+'\n%%EOF');return new Blob(ch,{type:'application/pdf'})}
+/* ---------- Envoi ---------- */
+const clean=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'_').replace(/^_|_$/g,'');
+async function mk(d){const date=d.date||today();return{blob:pdf(await pages(d)),name:'FORM-17_'+(clean(d.stagiaire)||'stagiaire')+'_'+date+'.pdf',date}}
+async function share(d){const{blob,name}=await mk(d),file=new File([blob],name,{type:'application/pdf'}),mail=$('mail').value.trim();
+ if(mail&&navigator.clipboard)try{await navigator.clipboard.writeText(mail)}catch(e){}
+ const t='FORM-17 – Suite à donner en cas d\'échec – '+(d.stagiaire||'');
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:t,text:t});return true}catch(e){return e.name=='AbortError'?false:dl(blob,name)}}
+ return dl(blob,name)}
+function dl(b,n){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),4000);msg('PDF enregistré dans les Téléchargements de la tablette.');return true}
+function hist(){const h=load('f17hist',[]);$('hist').innerHTML=h.length?'':'<small>Aucune fiche pour l\'instant.</small>';$('clearh').style.display=h.length?'':'none';
+ h.forEach((e,i)=>{const r=document.createElement('div');r.className='hist';const s=document.createElement('span');s.textContent=(e.d.stagiaire||'(sans nom)')+' · '+e.ts;
+  const b1=document.createElement('button'),b2=document.createElement('button');b1.className=b2.className='sm';b1.type=b2.type='button';b1.textContent='Renvoyer';b2.textContent='Supprimer';
+  b1.onclick=async()=>{try{await share(e.d)}catch(err){msg('Erreur : '+err.message)}};
+  b2.onclick=()=>{if(confirm('Supprimer cette fiche de l\'historique ?')){const hh=load('f17hist',[]);hh.splice(i,1);save('f17hist',hh);hist()}};
+  r.append(s,b1,b2);$('hist').appendChild(r)})}
+$('add').onclick=()=>{addRow();draft()};
+$('new').onclick=()=>{if(confirm('Effacer la fiche en cours et recommencer ?'))reset()};
+$('clearh').onclick=()=>{if(confirm('Vider tout l\'historique ?')){save('f17hist',[]);hist()}};
+$('mail').value=load('f17mail','');$('mail').oninput=()=>save('f17mail',$('mail').value);
+$('send').onclick=async()=>{const d=get();
+ if(!d.stagiaire){msg('Merci de renseigner le nom du stagiaire.');$('stagiaire').focus();return}
+ if(!d.famille){msg('Merci de choisir la famille.');$('famille').focus();return}
+ if(!d.categorie&&catsDe(d.famille).length){msg('Merci de choisir la catégorie.');$('categorie').focus();return}
+ if(!d.pratique&&!d.theorique){msg('Cochez Pratique et/ou Théorique.');return}
+ if(!moi()){msg('Identifiez-vous d\'abord (votre code du Planning).');ouvrirCode();return}
+ if(!d.duree){msg('Merci de renseigner la durée de la formation proposée.');$('duree').focus();return}
+ if(!d.sig){msg('La signature du testeur est obligatoire.');$('sig').scrollIntoView({block:'center'});return}
+ if(!ficheId){const deja=dejaEnvoyee(d);
+  if(deja){const corr=await question('Une fiche a déjà été envoyée pour ce stagiaire','Même stagiaire, même catégorie, même date de test. S\'agit-il d\'une correction de cette fiche ?','Oui, c\'est une correction','Non, c\'est un autre échec');
+   if(corr===null)return;ficheId=corr?deja:null}}
+ if(!ficheId)ficheId=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+ d.envoi_id=ficheId;draft();
+ try{const ok=await share(d);if(ok){compter(d);const h=load('f17hist',[]);h.unshift({d,ts:new Date().toLocaleString('fr-FR')});save('f17hist',h.slice(0,5));hist();msg('Fiche prête. Pensez à « Nouvelle fiche » pour la suivante.')}}catch(err){msg('Erreur : '+err.message)}};
+document.querySelectorAll('input').forEach(i=>i.addEventListener('input',draft));
+$('famille').addEventListener('change',()=>{remplirCategories('');draft()});
+$('categorie').addEventListener('change',draft);
+const dr=load('f17draft',null);dr?fill(dr):reset();hist();demarrerStats();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
